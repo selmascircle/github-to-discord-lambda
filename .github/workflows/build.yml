@@ -1,0 +1,35 @@
+name: Build Lambda zip
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pytest
+      - run: pytest
+
+  package:
+    needs: test # only build the zip if every test passes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Lambda's default handler is lambda_function.lambda_handler.
+      - run: |
+          mkdir build
+          cp src/app.py build/lambda_function.py
+      # GitHub serves the artifact as a zip, so the download is the Lambda zip.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: github-to-discord-lambda
+          path: build/
+          if-no-files-found: error

@@ -34,6 +34,15 @@ You need an AWS account with credentials configured, and the [AWS SAM CLI](https
 
 GitHub sends a ping straight away, which should show a 200 response under Recent Deliveries. Open an issue to test the whole path.
 
+## Deploying with a zip instead of SAM
+
+Every push runs the tests and, if they all pass, builds a zip for Lambda.
+
+1. In the repository's Actions tab, open the latest "Build Lambda zip" run on `main` and download `github-to-discord-lambda` under Artifacts. Don't unzip it.
+2. In the Lambda console, open the function's Code tab and choose Upload from → .zip file.
+
+The zip works with Lambda's default handler, `lambda_function.lambda_handler`. GitHub deletes artifacts after 90 days by default; run the workflow again to get a new one.
+
 ## Troubleshooting
 
 Check the webhook's Recent Deliveries tab in GitHub. You can redeliver failed requests from there; GitHub does not retry them automatically.
