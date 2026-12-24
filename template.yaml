@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Sends a Discord notification when a GitHub issue is opened
+
+Parameters:
+  DiscordWebhookUrl:
+    Type: String
+    NoEcho: true
+    AllowedPattern: https://.+
+    Description: Discord channel webhook URL
+  GitHubWebhookSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    Description: Secret shared with the GitHub webhook, used to verify requests
+
+Resources:
+  NotifierFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.lambda_handler
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 128
+      Timeout: 10
+      Environment:
+        Variables:
+          DISCORD_WEBHOOK_URL: !Ref DiscordWebhookUrl
+          GITHUB_WEBHOOK_SECRET: !Ref GitHubWebhookSecret
+      # Public because GitHub can't sign AWS requests; the handler checks
+      # GitHub's HMAC signature instead.
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  # Public function URLs need lambda:InvokeFunction as well as the
+  # lambda:InvokeFunctionUrl permission that SAM creates.
+  NotifierUrlInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref NotifierFunction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  WebhookUrl:
+    Description: Payload URL to enter in the GitHub webhook settings
+    Value: !GetAtt NotifierFunctionUrl.FunctionUrl
