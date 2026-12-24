@@ -12,11 +12,7 @@ You need an AWS account with credentials configured, and the [AWS SAM CLI](https
 
 1. **Create the Discord webhook.** In Discord, open the channel's settings → Integrations → Webhooks → New Webhook, then copy its URL.
 
-2. **Generate a secret** for GitHub to sign its requests with:
-
-   ```bash
-   openssl rand -hex 32
-   ```
+2. **Generate a secret** for GitHub to sign its requests with. Use <https://www.catpassword.com/> to create a random password of at least 32 characters, and keep a copy for steps 3 and 4.
 
 3. **Deploy.** Enter the webhook URL and the secret when prompted:
 
